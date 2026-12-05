@@ -206,27 +206,3 @@ def collect_evidence(
     record["source_counts"] = _count_sources(record["evidence"])
     record["evidence_count"] = len(record["evidence"])
     return record
-
-
-def collect_evidence_for_genes(
-    gene_infos: list[dict],
-    max_pubmed_results: int = 5,
-    max_diseases: int = 5,
-    max_amass_biomed_results: int = 3,
-    enabled_sources: Sources = None,
-) -> list[dict]:
-    """
-    Collect evidence for multiple resolved genes.
-
-    If enabled_sources is None, all available sources are queried.
-    """
-    return [
-        collect_evidence(
-            gene_info,
-            max_pubmed_results=max_pubmed_results,
-            max_diseases=max_diseases,
-            max_amass_biomed_results=max_amass_biomed_results,
-            enabled_sources=enabled_sources,
-        )
-        for gene_info in gene_infos
-    ]

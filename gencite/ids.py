@@ -126,10 +126,3 @@ def resolve_gene_id(symbol: str) -> dict:
         "gene_type": None,
         "found": False,
     }
-
-
-def resolve_gene_ids(
-    symbols: list[str],
-) -> list[dict]:
-    """Resolve a list of human gene symbols."""
-    return [resolve_gene_id(symbol) for symbol in symbols]

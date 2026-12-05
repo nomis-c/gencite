@@ -266,29 +266,6 @@ def _gene_record_to_evidence(
     return evidence
 
 
-def retrieve_amass_gene_evidence(
-    gene_symbol: str,
-    ensembl_id: str | None = None,
-) -> list[dict]:
-    """
-    Retrieve exact GeneCore information for one gene and
-    normalize it into GenCite evidence records.
-    """
-
-    record = get_amass_gene_record(
-        gene_symbol=gene_symbol,
-        ensembl_id=ensembl_id,
-    )
-
-    if not record:
-        return []
-
-    return _gene_record_to_evidence(
-        record,
-        fallback_symbol=gene_symbol,
-    )
-
-
 def _is_biomed_record_relevant(
     record: dict,
     gene_symbol: str,
