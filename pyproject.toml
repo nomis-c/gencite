@@ -1,4 +1,20 @@
-# Tool settings only; gencite is not an installable package (run it with python -m gencite).
+[project]
+name = "gencite"
+version = "0.1.0"
+description = "Adds cited, verified evidence to candidate gene lists"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=3.19.2",
+    "pydantic>=2.13.5",
+    "python-dotenv>=1.2.3",
+    "requests>=2.34.2",
+    "streamlit>=1.62.0",
+]
+
+# gencite is not an installable package: uv only manages the environment (run it with `uv run python -m gencite`).
+[tool.uv]
+package = false
 
 [tool.black]
 line-length = 88
@@ -6,3 +22,9 @@ line-length = 88
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[dependency-groups]
+dev = [
+    "black>=26.5.1",
+    "pytest>=9.1.1",
+]
