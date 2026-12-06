@@ -1,4 +1,4 @@
-"""Disk cache for HTTP and LLM calls: a repeated run is offline, fast and free.
+"""Disk cache for LLM calls: a repeated run is fast and free.
 
 Each request is hashed and stored as data/cache/<kind>_<hash>.json (request + value, readable).
 Only successful results are stored, so errors and invalid LLM output are retried on the next run.
@@ -12,13 +12,10 @@ import os
 import sys
 from pathlib import Path
 
-import requests
-
 CACHE_DIR = (
     Path(__file__).parent.parent / "data" / "cache"
 )  # repo root, next to results/
 ENABLED = os.getenv("GENCITE_NO_CACHE") != "1"
-SECRET_PARAMS = {"api_key", "apikey", "key", "token"}
 stats = {"hits": 0, "misses": 0}
 
 
@@ -60,60 +57,6 @@ def put(kind: str, request: dict, value) -> None:
         encoding="utf-8",
     )
     tmp.replace(p)
-
-
-# HTTP
-
-
-class CachedResponse:
-    """The parts of requests.Response the retrieval code uses."""
-
-    def __init__(self, url: str, status_code: int, text: str):
-        self.url, self.status_code, self.text = url, status_code, text
-        self.ok = True
-
-    def json(self):
-        return json.loads(self.text)
-
-    def raise_for_status(self) -> None:
-        pass  # only successful responses are cached
-
-
-def _public(params: dict | None) -> dict:
-    """Request parameters without secrets, so API keys never reach the cache."""
-    return {k: v for k, v in (params or {}).items() if k.lower() not in SECRET_PARAMS}
-
-
-def _graphql_error(r: requests.Response) -> bool:
-    """Open Targets returns GraphQL errors with status 200: do not cache those."""
-    try:
-        return isinstance(r.json(), dict) and "errors" in r.json()
-    except ValueError:
-        return False
-
-
-def cached_get(url: str, params: dict | None = None, **kwargs):
-    """Drop-in for requests.get(url, params=..., timeout=...)."""
-    req = {"method": "GET", "url": url, "params": _public(params)}
-    hit = get("http", req)
-    if hit is not None:
-        return CachedResponse(url, hit["status"], hit["text"])
-    r = requests.get(url, params=params, **kwargs)
-    if r.ok:
-        put("http", req, {"status": r.status_code, "text": r.text})
-    return r
-
-
-def cached_post(url: str, json: dict | None = None, **kwargs):
-    """Drop-in for requests.post(url, json=..., timeout=...)."""
-    req = {"method": "POST", "url": url, "json": json}
-    hit = get("http", req)
-    if hit is not None:
-        return CachedResponse(url, hit["status"], hit["text"])
-    r = requests.post(url, json=json, **kwargs)
-    if r.ok and not _graphql_error(r):
-        put("http", req, {"status": r.status_code, "text": r.text})
-    return r
 
 
 def main() -> None:
