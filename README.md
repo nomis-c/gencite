@@ -119,14 +119,14 @@ python -m gencite.evaluate results/eval_genes           # -> results/eval_genes/
 
 ## Requirements
 
-- Python 3.10 or newer
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (installs Python 3.12 itself if needed; gencite runs on Python 3.10 or newer)
 - Internet access to MyGene.info, NCBI E-utilities, the Open Targets API and the Human Protein Atlas (all free, no key needed)
 - An API key for an OpenAI-compatible LLM endpoint (DeepSeek, Groq, Gemini, OpenAI, a local Ollama server, …)
 - Optional: an AMASS API key for the AMASS evidence source
 
-The direct dependencies are pinned to the tested versions; pip resolves their sub-dependencies at install time.
+The dependencies are declared in `pyproject.toml`; `uv.lock` pins every package, sub-dependencies included, to the tested versions.
 
-Python packages (`requirement.txt`):
+Python packages:
 
 | Package | Used for |
 |---|---|
@@ -134,19 +134,21 @@ Python packages (`requirement.txt`):
 | `openai` | LLM calls (any OpenAI-compatible endpoint) |
 | `pydantic` | data schemas and validation of the LLM output |
 | `python-dotenv` | reading the configuration from `.env` |
-| `streamlit` | web interface (`streamlit_app.py`) |
+| `streamlit` (optional, extra `app`) | web interface (`streamlit_app.py`) |
 
 ## Installation
 
 ```bash
 git clone https://github.com/nomis-c/gencite.git
 cd gencite
-python3 -m venv .venv              # Windows: python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirement.txt
+uv sync --extra app                # creates .venv with gencite, the web interface, pytest and black (locked versions)
 ```
 
-The virtual environment keeps the pinned versions separate from other Python packages on your machine. Activate it again in every new terminal before running `gencite`. On Ubuntu/Debian (also WSL), `python3 -m venv` needs the `python3-venv` package: `sudo apt install python3-venv`.
+Run every command below either with `uv run` in front (`uv run python -m gencite …`, no activation needed) or inside the activated environment: `source .venv/bin/activate` (Windows PowerShell: `.venv\Scripts\Activate.ps1`). `uv sync` without `--extra app` leaves out the web interface, `--no-dev` leaves out pytest and black.
+
+The installation also adds the command `gencite`, a short form of `python -m gencite`: `uv run gencite test_data/gene_list.txt`.
+
+To add or update a dependency: `uv add <package>` or `uv lock --upgrade-package <package>`, then commit `pyproject.toml` and `uv.lock` together.
 
 ## Configuration
 
@@ -281,9 +283,9 @@ gencite/
 ├── tests/                       # offline pytest suite
 ├── .github/workflows/ci.yml     # formatting + tests on every push and pull request
 ├── img/                         # pipeline diagram
-├── requirement.txt              # dependencies to run gencite
-├── requirement_dev.txt          # + pytest and black
-├── pyproject.toml               # settings for pytest and black
+├── pyproject.toml               # package metadata, dependencies, settings for pytest and black
+├── uv.lock                      # exact versions of all dependencies (uv)
+├── .python-version              # Python version uv uses (3.12)
 ├── .env.example                 # template for .env (API keys, never committed)
 ├── data/cache/                  # cached LLM answers (git-ignored)
 └── results/                     # everything the pipeline generates (git-ignored)

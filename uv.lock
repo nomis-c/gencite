@@ -347,12 +347,16 @@ wheels = [
 [[package]]
 name = "gencite"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "openai" },
     { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "requests" },
+]
+
+[package.optional-dependencies]
+app = [
     { name = "streamlit" },
 ]
 
@@ -368,8 +372,9 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.13.5" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "requests", specifier = ">=2.34.2" },
-    { name = "streamlit", specifier = ">=1.62.0" },
+    { name = "streamlit", marker = "extra == 'app'", specifier = ">=1.62.0" },
 ]
+provides-extras = ["app"]
 
 [package.metadata.requires-dev]
 dev = [

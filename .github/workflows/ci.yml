@@ -29,5 +29,6 @@ jobs:
 
       - name: Command line works without a key
         run: |
+          uv run gencite --help > /dev/null
           uv run python -m gencite.synth_LLM test_data/dummy_records --dry-run > /dev/null
           uv run python -m gencite.verify test_data/synth_bad test_data/dummy_records --no-llm
